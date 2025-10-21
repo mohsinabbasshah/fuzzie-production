@@ -22,8 +22,18 @@ const UploadCareButton = ({ onUpload }: Props) => {
         router.refresh()
       }
     }
-    ctxProviderRef.current.addEventListener('file-upload-success', handleUpload)
-  }, [])
+
+    const el = ctxProviderRef.current
+    if (el && typeof el.addEventListener === 'function') {
+      el.addEventListener('file-upload-success', handleUpload)
+    }
+
+    return () => {
+      if (el && typeof el.removeEventListener === 'function') {
+        el.removeEventListener('file-upload-success', handleUpload)
+      }
+    }
+  }, [onUpload, router])
 
   return (
     <div>

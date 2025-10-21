@@ -34,3 +34,16 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+
+## Clerk setup
+
+This project uses Clerk for authentication. To run the app locally and in production you must provide Clerk keys:
+
+1. Create or sign in to your instance at https://dashboard.clerk.com
+2. From the dashboard, copy these keys:
+	- Publishable key (client-side) -> set NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
+	- Secret key (server-side) -> set CLERK_SECRET_KEY
+3. Locally: create a `.env.local` at the project root and paste the keys (don't commit `.env.local`). See `.env.example` for the variable names.
+4. Production: set the same environment variables in your hosting provider (Vercel, Netlify, Fly, etc.).
+
+Note: Never commit secret keys to the repository. Use `.env.example` as a template only.

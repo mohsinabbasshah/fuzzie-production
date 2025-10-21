@@ -8,13 +8,19 @@ import { NextRequest } from 'next/server'
 
 export async function POST(req: NextRequest) {
   console.log('🔴 Changed')
-  const headersList = headers()
-  let channelResourceId
-  headersList.forEach((value, key) => {
-    if (key == 'x-goog-resource-id') {
-      channelResourceId = value
+  const headersList = await headers()
+  let channelResourceId: string | undefined
+  // ReadonlyHeaders supports get and entries
+  if (typeof headersList.get === 'function') {
+    channelResourceId = headersList.get('x-goog-resource-id') ?? undefined
+  } else {
+    for (const [key, value] of headersList.entries()) {
+      if (key === 'x-goog-resource-id') {
+        channelResourceId = value
+        break
+      }
     }
-  })
+  }
 
   if (channelResourceId) {
     const user = await db.user.findFirst({
@@ -116,7 +122,7 @@ export async function POST(req: NextRequest) {
             current++
           }
 
-         await db.user.update({
+          await db.user.update({
             where: {
               clerkId: user.clerkId,
             },
