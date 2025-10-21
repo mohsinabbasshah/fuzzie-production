@@ -5,13 +5,14 @@ import { db } from '@/lib/db'
 import BillingDashboard from './_components/billing-dashboard'
 
 type Props = {
-  searchParams?: { [key: string]: string | undefined }
+  // Next 15 expects searchParams to be a Promise when present
+  searchParams?: Promise<{ [key: string]: string | undefined }>
 }
 
 const Billing = async (props: Props) => {
-  const { session_id } = props.searchParams ?? {
-    session_id: '',
-  }
+  // At runtime some environments may pass an object; cast to any and resolve safely
+  const resolvedSearchParams = await Promise.resolve((props as any).searchParams ?? {})
+  const { session_id } = resolvedSearchParams ?? { session_id: '' }
   if (session_id) {
     const stripe = new Stripe(process.env.STRIPE_SECRET!, {
       typescript: true,
@@ -31,8 +32,8 @@ const Billing = async (props: Props) => {
             session.data[0].description == 'Unlimited'
               ? 'Unlimited'
               : session.data[0].description == 'Pro'
-              ? '100'
-              : '10',
+                ? '100'
+                : '10',
         },
       })
     }

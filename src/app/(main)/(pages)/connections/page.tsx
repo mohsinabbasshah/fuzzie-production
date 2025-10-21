@@ -8,10 +8,11 @@ import { onSlackConnect } from './_actions/slack-connection'
 import { getUserData } from './_actions/get-user'
 
 type Props = {
-  searchParams?: { [key: string]: string | undefined }
+  searchParams?: Promise<{ [key: string]: string | undefined }>
 }
 
 const Connections = async (props: Props) => {
+  const resolvedSearchParams = await Promise.resolve((props as any).searchParams ?? {})
   const {
     webhook_id,
     webhook_name,
@@ -31,7 +32,7 @@ const Connections = async (props: Props) => {
     bot_user_id,
     team_id,
     team_name,
-  } = props.searchParams ?? {
+  } = resolvedSearchParams ?? {
     webhook_id: '',
     webhook_name: '',
     webhook_url: '',
